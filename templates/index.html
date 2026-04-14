@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gyan Yantra</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/11.1.1/marked.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="icon" href="/assets/favicon.ico" type="image/x-icon">
+    
+    <style>
+        :root {
+            --govuk-blue: #1d70b8;
+            --govuk-dark-grey: #505a5f;
+            --govuk-mid-grey: #b1b4b6;
+            --govuk-light-grey: #f3f2f1;
+            --govuk-white: #ffffff;
+            --govuk-yellow: #ffdd00;
+            --govuk-green: #00703c;
+            --govuk-red: #d4351c;
+            --govuk-focus: #ffdd00;
+            --govuk-border: #b1b4b6;
+            --govuk-input-border: #0b0c0c;
+            --govuk-header-bg: #0b0c0c;
+            --govuk-header-text: #ffffff;
+            --govuk-black: #0b0c0c;
+            --govuk-font: "GDS Transport", "Source Sans 3", Arial, sans-serif;
+            --govuk-mono: "Consolas", "Monaco", "Courier New", monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--govuk-white);
+            color: var(--govuk-black);
+            font-family: var(--govuk-font);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background-color: var(--govuk-header-bg);
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 60px;
+            border-bottom: 10px solid var(--govuk-yellow);
+            flex-shrink: 0;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--govuk-header-text);
+        }
+
+        .status {
+            font-size: 14px;
+            color: var(--govuk-white);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background-color: var(--govuk-green);
+        }
+
+        .status-indicator.thinking {
+            background-color: var(--govuk-yellow);
+            animation: pulse-glow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.85); }
+        }
+
+        .top-panel {
+            background-color: var(--govuk-light-grey);
+            border-bottom: 1px solid var(--govuk-border);
+            padding: 12px 24px;
+            flex-shrink: 0;
+        }
+
+        .top-panel-inner {
+            max-width: 980px;
+            margin: 0 auto;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .secondary-button, .danger-button {
+            padding: 8px 14px;
+            border: 2px solid;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            background: var(--govuk-white);
+        }
+
+        .secondary-button {
+            color: var(--govuk-blue);
+            border-color: var(--govuk-blue);
+        }
+
+        .secondary-button:hover {
+            background: var(--govuk-blue);
+            color: var(--govuk-white);
+        }
+
+        .danger-button {
+            color: var(--govuk-red);
+            border-color: var(--govuk-red);
+        }
+
+        .danger-button:hover {
+            background: var(--govuk-red);
+            color: var(--govuk-white);
+        }
+
+        .toggle-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--govuk-white);
+            border: 1px solid var(--govuk-border);
+            padding: 8px 10px;
+            font-size: 14px;
+        }
+
+        .toggle-wrap input {
+            width: 16px;
+            height: 16px;
+        }
+
+        .upload-status {
+            font-size: 14px;
+            color: var(--govuk-dark-grey);
+        }
+
+        .progress-wrap {
+            width: 220px;
+            height: 10px;
+            background: #ddd;
+            border: 1px solid var(--govuk-border);
+            display: none;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--govuk-blue);
+            transition: width 0.15s linear;
+        }
+
+        .files-panel {
+            max-width: 980px;
+            margin: 10px auto 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .file-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--govuk-white);
+            border: 1px solid var(--govuk-border);
+            padding: 8px 10px;
+            font-size: 14px;
+        }
+
+        .file-chip button {
+            background: transparent;
+            border: none;
+            color: var(--govuk-red);
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .chat-container > .message {
+            width: 100%;
+            max-width: 760px;
+        }
+
+        .message {
+            font-size: 19px;
+            animation: slideUpFade 0.3s ease-out forwards;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background-color: var(--govuk-blue);
+            color: var(--govuk-white);
+            max-width: 760px;
+            width: fit-content;
+            padding: 15px 20px;
+        }
+
+        .message.assistant {
+            width: 100%;
+        }
+
+        .message-content-inner {
+            padding: 15px 20px;
+            border-left: 5px solid var(--govuk-blue);
+            background-color: var(--govuk-light-grey);
+        }
+
+        .message.system {
+            background-color: var(--govuk-light-grey);
+            color: var(--govuk-dark-grey);
+            font-size: 16px;
+            border-left: 5px solid var(--govuk-mid-grey);
+            padding: 10px 15px;
+        }
+
+        .message-meta, .message-sources {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--govuk-dark-grey);
+        }
+
+        .source-item {
+            margin-top: 6px;
+            padding: 8px;
+            border-left: 3px solid var(--govuk-mid-grey);
+            background: #fafafa;
+        }
+
+        .copy-message-button {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 16px;
+            background-color: var(--govuk-white);
+            color: var(--govuk-blue);
+            border: 2px solid var(--govuk-blue);
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .copy-message-button.copied {
+            background-color: var(--govuk-green);
+            color: var(--govuk-white);
+            border-color: var(--govuk-green);
+        }
+
+        .message.assistant h1, .message.assistant h2, .message.assistant h3 {
+            font-weight: 700;
+            color: var(--govuk-black);
+        }
+
+        .message.assistant h1 {
+            font-size: 32px;
+            margin: 30px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--govuk-border);
+        }
+
+        .message.assistant h2 {
+            font-size: 24px;
+            margin: 25px 0 10px 0;
+        }
+
+        .message.assistant h3 {
+            font-size: 19px;
+            margin: 20px 0 10px 0;
+        }
+
+        .message.assistant p, .message.assistant li {
+            margin: 12px 0;
+            font-size: 19px;
+            line-height: 1.625;
+        }
+
+        .message.assistant ul, .message.assistant ol {
+            padding-left: 20px;
+        }
+
+        .message.assistant code {
+            font-family: var(--govuk-mono);
+            font-size: 16px;
+        }
+
+        .message.assistant :not(pre) > code {
+            background-color: var(--govuk-light-grey);
+            color: var(--govuk-red);
+            padding: 2px 6px;
+        }
+
+        .code-block-wrapper {
+            position: relative;
+            margin: 20px 0;
+            border: 1px solid var(--govuk-border);
+            overflow: hidden;
+        }
+
+        .code-block-header {
+            background-color: var(--govuk-light-grey);
+            border-bottom: 1px solid var(--govuk-border);
+            padding: 8px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-block-language {
+            font-family: var(--govuk-mono);
+            font-size: 14px;
+            color: var(--govuk-dark-grey);
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .copy-button {
+            background-color: var(--govuk-white);
+            border: 2px solid var(--govuk-dark-grey);
+            color: var(--govuk-black);
+            padding: 4px 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .copy-button.copied {
+            background-color: var(--govuk-green);
+            color: var(--govuk-white);
+            border-color: var(--govuk-green);
+        }
+
+        .code-block-wrapper pre {
+            margin: 0;
+            overflow-x: auto;
+            background-color: var(--govuk-white) !important;
+        }
+
+        .code-block-wrapper pre code {
+            display: block;
+            padding: 15px;
+        }
+
+        .input-area {
+            background-color: var(--govuk-light-grey);
+            border-top: 1px solid var(--govuk-border);
+            padding: 20px 24px 24px 24px;
+            flex-shrink: 0;
+        }
+
+        #chat-form {
+            display: flex;
+            gap: 10px;
+            max-width: 808px;
+            margin: 0 auto;
+        }
+
+        .glow-container {
+            flex: 1;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--govuk-white);
+            border: 2px solid var(--govuk-input-border);
+            color: var(--govuk-black);
+            font-size: 19px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            outline: 3px solid var(--govuk-focus);
+            box-shadow: inset 0 0 0 2px var(--govuk-black);
+        }
+
+        button[type="submit"] {
+            padding: 10px 20px;
+            background-color: var(--govuk-green);
+            color: var(--govuk-white);
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 19px;
+            box-shadow: 0 2px 0 #002d18;
+        }
+
+        button[type="submit"]:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .typing-indicator {
+            display: inline-flex;
+            gap: 6px;
+            padding: 12px 0;
+            align-items: center;
+        }
+
+        .typing-indicator span {
+            width: 10px;
+            height: 10px;
+            background-color: var(--govuk-blue);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 640px) {
+            .header { padding: 0 15px; }
+            .header h1 { font-size: 19px; }
+            .chat-container { padding: 20px 15px; }
+            .input-area { padding: 15px; }
+            .message.assistant p, .message.assistant li, input[type="text"], button[type="submit"] {
+                font-size: 16px;
+            }
+            .message { font-size: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Gyan Yantra</h1>
+        <div class="status">
+            <span class="status-indicator" id="status-indicator"></span>
+            <span id="status-text">System Ready</span>
+        </div>
+    </div>
+
+    <div class="top-panel">
+        <div class="top-panel-inner">
+            <input type="file" id="file-input" hidden>
+            <button class="secondary-button" id="upload-button" type="button">Upload File</button>
+            <button class="secondary-button" id="clear-memory-button" type="button">Clear Memory</button>
+            <button class="danger-button" id="clear-session-button" type="button">Clear Session</button>
+
+            <label class="toggle-wrap">
+                <input type="checkbox" id="memory-mode-toggle" checked>
+                <span>Memory Mode</span>
+            </label>
+
+            <label class="toggle-wrap">
+                <input type="checkbox" id="retrieval-mode-toggle" checked>
+                <span>File Retrieval Mode</span>
+            </label>
+
+            <span class="upload-status" id="upload-status">No upload in progress.</span>
+
+            <div class="progress-wrap" id="progress-wrap">
+                <div class="progress-bar" id="progress-bar"></div>
+            </div>
+        </div>
+        <div class="files-panel" id="files-panel"></div>
+    </div>
+
+    <div class="chat-container" id="chat-container">
+        <div class="message system">Connected to Gyan Yantra.</div>
+    </div>
+
+    <div class="input-area">
+        <form id="chat-form">
+            <div class="glow-container">
+                <input type="text" id="user-input" placeholder="Ask something..." autocomplete="off">
+            </div>
+            <button type="submit" id="send-button">Send</button>
+        </form>
+    </div>
+
+    <script>
+        marked.setOptions({
+            highlight: function(code, lang) {
+                if (lang && hljs.getLanguage(lang)) {
+                    return hljs.highlight(code, { language: lang }).value;
+                }
+                return hljs.highlightAuto(code).value;
+            },
+            breaks: true,
+            gfm: true
+        });
+
+        const chatForm = document.getElementById('chat-form');
+        const userInput = document.getElementById('user-input');
+        const chatContainer = document.getElementById('chat-container');
+        const statusText = document.getElementById('status-text');
+        const statusIndicator = document.getElementById('status-indicator');
+        const sendButton = document.getElementById('send-button');
+
+        const uploadButton = document.getElementById('upload-button');
+        const clearMemoryButton = document.getElementById('clear-memory-button');
+        const clearSessionButton = document.getElementById('clear-session-button');
+        const fileInput = document.getElementById('file-input');
+        const uploadStatus = document.getElementById('upload-status');
+        const filesPanel = document.getElementById('files-panel');
+        const progressWrap = document.getElementById('progress-wrap');
+        const progressBar = document.getElementById('progress-bar');
+
+        const memoryModeToggle = document.getElementById('memory-mode-toggle');
+        const retrievalModeToggle = document.getElementById('retrieval-mode-toggle');
+
+        let currentAssistantMessage = '';
+        let currentAssistantDiv = null;
+        let currentCopyButton = null;
+        let currentMetaDiv = null;
+        let currentSourcesDiv = null;
+
+        function getSessionId() {
+            let sessionId = localStorage.getItem('session_id');
+            if (!sessionId) {
+                sessionId = crypto.randomUUID();
+                localStorage.setItem('session_id', sessionId);
+            }
+            return sessionId;
+        }
+
+        function getBooleanSetting(key, fallback = true) {
+            const val = localStorage.getItem(key);
+            if (val === null) return fallback;
+            return val === 'true';
+        }
+
+        function saveToggleSettings() {
+            localStorage.setItem('memory_mode', String(memoryModeToggle.checked));
+            localStorage.setItem('retrieval_mode', String(retrievalModeToggle.checked));
+        }
+
+        function loadToggleSettings() {
+            memoryModeToggle.checked = getBooleanSetting('memory_mode', true);
+            retrievalModeToggle.checked = getBooleanSetting('retrieval_mode', true);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
+
+        function setStatus(state, text) {
+            statusText.textContent = text;
+            statusIndicator.className = 'status-indicator';
+            if (state === 'thinking') statusIndicator.classList.add('thinking');
+        }
+
+        function appendMessage(role, text) {
+            const div = document.createElement('div');
+            div.classList.add('message', role);
+            div.textContent = text;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function createAssistantMessage() {
+            const div = document.createElement('div');
+            div.classList.add('message', 'assistant');
+            div.innerHTML = `
+                <div class="message-content-inner">
+                    <div class="typing-indicator"><span></span><span></span><span></span></div>
+                </div>
+                <div class="message-meta" style="display:none;"></div>
+                <div class="message-sources" style="display:none;"></div>
+                <button class="copy-message-button" style="display:none;" onclick="copyMessage(this)">Copy response</button>
+            `;
+            chatContainer.appendChild(div);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            return {
+                contentDiv: div.querySelector('.message-content-inner'),
+                copyBtn: div.querySelector('.copy-message-button'),
+                metaDiv: div.querySelector('.message-meta'),
+                sourcesDiv: div.querySelector('.message-sources')
+            };
+        }
+
+        function renderMarkdown(container, markdownText) {
+            let html = marked.parse(markdownText);
+
+            html = html.replace(/<pre><code class="language-(\w+)">([\s\S]*?)<\/code><\/pre>/g, (match, lang, code) => {
+                return `
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-block-language">${lang}</span>
+                            <button class="copy-button" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code class="language-${lang}">${code}</code></pre>
+                    </div>
+                `;
+            });
+
+            html = html.replace(/<pre><code>([\s\S]*?)<\/code><\/pre>/g, (match, code) => {
+                return `
+                    <div class="code-block-wrapper">
+                        <div class="code-block-header">
+                            <span class="code-block-language">code</span>
+                            <button class="copy-button" onclick="copyCode(this)">Copy</button>
+                        </div>
+                        <pre><code>${code}</code></pre>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            container.querySelectorAll('pre code').forEach((block) => hljs.highlightElement(block));
+        }
+
+        function copyCode(button) {
+            const codeBlock = button.closest('.code-block-wrapper').querySelector('code');
+            navigator.clipboard.writeText(codeBlock.textContent).then(() => {
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = 'Copy';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        function copyMessage(button) {
+            const messageDiv = button.closest('.message.assistant');
+            const contentInner = messageDiv.querySelector('.message-content-inner');
+            const text = contentInner.textContent || contentInner.innerText;
+            navigator.clipboard.writeText(text.trim()).then(() => {
+                button.textContent = 'Copied!';
+                button.classList.add('copied');
+                setTimeout(() => {
+                    button.textContent = 'Copy response';
+                    button.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        async function loadFiles() {
+            try {
+                const response = await fetch('/files');
+                const data = await response.json();
+                const files = (data.files || []).filter(f => f.session_id === getSessionId());
+
+                filesPanel.innerHTML = '';
+                if (files.length === 0) {
+                    filesPanel.innerHTML = `<span class="upload-status">No files uploaded in this session.</span>`;
+                    return;
+                }
+
+                files.forEach(file => {
+                    const chip = document.createElement('div');
+                    chip.className = 'file-chip';
+                    chip.innerHTML = `
+                        <span>${escapeHtml(file.filename)}</span>
+                        <button onclick="deleteFile('${file.id}')">×</button>
+                    `;
+                    filesPanel.appendChild(chip);
+                });
+            } catch {
+                filesPanel.innerHTML = `<span class="upload-status" style="color: var(--govuk-red);">Could not load files.</span>`;
+            }
+        }
+
+        async function deleteFile(fileId) {
+            try {
+                const response = await fetch(`/files/${fileId}`, { method: 'DELETE' });
+                const data = await response.json();
+                if (!response.ok) {
+                    alert(data.error || 'Failed to delete file.');
+                    return;
+                }
+                uploadStatus.textContent = 'File deleted.';
+                loadFiles();
+            } catch {
+                alert('Failed to delete file.');
+            }
+        }
+
+        function setUploadProgress(percent) {
+            progressWrap.style.display = 'block';
+            progressBar.style.width = `${percent}%`;
+        }
+
+        function resetUploadProgress() {
+            setTimeout(() => {
+                progressBar.style.width = '0%';
+                progressWrap.style.display = 'none';
+            }, 500);
+        }
+
+        uploadButton.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('session_id', getSessionId());
+
+            uploadStatus.textContent = `Preparing upload: ${file.name}`;
+            setUploadProgress(10);
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/upload', true);
+
+            xhr.upload.onprogress = function (event) {
+                if (event.lengthComputable) {
+                    const percent = Math.round((event.loaded / event.total) * 100);
+                    setUploadProgress(percent);
+                    uploadStatus.textContent = `Uploading ${file.name}: ${percent}%`;
+                } else {
+                    uploadStatus.textContent = `Uploading ${file.name}...`;
+                }
+            };
+
+            xhr.onload = async function () {
+                try {
+                    const data = JSON.parse(xhr.responseText || '{}');
+                    if (xhr.status >= 200 && xhr.status < 300) {
+                        setUploadProgress(100);
+                        uploadStatus.textContent = `Uploaded and indexed: ${file.name}`;
+                        await loadFiles();
+                    } else {
+                        uploadStatus.textContent = `Upload failed: ${data.error || 'Unknown error'}`;
+                    }
+                } catch {
+                    uploadStatus.textContent = 'Upload finished, but response parsing failed.';
+                } finally {
+                    resetUploadProgress();
+                    fileInput.value = '';
+                }
+            };
+
+            xhr.onerror = function () {
+                uploadStatus.textContent = 'Upload failed: could not reach backend.';
+                resetUploadProgress();
+                fileInput.value = '';
+            };
+
+            xhr.send(formData);
+        });
+
+        clearMemoryButton.addEventListener('click', async () => {
+            if (!confirm('Clear only session memory? Uploaded files will remain.')) return;
+
+            try {
+                const response = await fetch('/memory/clear', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: getSessionId() })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    alert(data.error || 'Failed to clear memory.');
+                    return;
+                }
+                appendMessage('system', 'Session memory cleared.');
+            } catch {
+                alert('Failed to clear memory.');
+            }
+        });
+
+        clearSessionButton.addEventListener('click', async () => {
+            if (!confirm('Clear this whole session? This removes uploaded files and session memory.')) return;
+
+            try {
+                const response = await fetch('/session/clear', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_id: getSessionId() })
+                });
+                const data = await response.json();
+                if (!response.ok) {
+                    alert(data.error || 'Failed to clear session.');
+                    return;
+                }
+                appendMessage('system', 'Session cleared.');
+                loadFiles();
+            } catch {
+                alert('Failed to clear session.');
+            }
+        });
+
+        memoryModeToggle.addEventListener('change', saveToggleSettings);
+        retrievalModeToggle.addEventListener('change', saveToggleSettings);
+
+        function renderSources(sourcesDiv, sources) {
+            if (!sources || !sources.length) return;
+
+            let html = '<strong>Sources used:</strong>';
+            sources.forEach(src => {
+                if (src.type === 'document') {
+                    html += `
+                        <div class="source-item">
+                            <div><strong>Document:</strong> ${escapeHtml(src.filename || 'unknown')}</div>
+                            <div><strong>Chunk:</strong> ${escapeHtml(String(src.chunk_index ?? '?'))}</div>
+                            <div><strong>Score:</strong> ${escapeHtml(String(src.score ?? ''))}</div>
+                            <div>${escapeHtml(src.preview || '')}</div>
+                        </div>
+                    `;
+                } else if (src.type === 'memory') {
+                    html += `
+                        <div class="source-item">
+                            <div><strong>Memory:</strong> ${escapeHtml(src.role || 'unknown')}</div>
+                            <div><strong>Score:</strong> ${escapeHtml(String(src.score ?? ''))}</div>
+                            <div>${escapeHtml(src.preview || '')}</div>
+                        </div>
+                    `;
+                }
+            });
+
+            sourcesDiv.innerHTML = html;
+            sourcesDiv.style.display = 'block';
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            appendMessage('user', message);
+            userInput.value = '';
+            userInput.disabled = true;
+            sendButton.disabled = true;
+            setStatus('thinking', 'Thinking...');
+
+            currentAssistantMessage = '';
+            const result = createAssistantMessage();
+            currentAssistantDiv = result.contentDiv;
+            currentCopyButton = result.copyBtn;
+            currentMetaDiv = result.metaDiv;
+            currentSourcesDiv = result.sourcesDiv;
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        prompt: message,
+                        session_id: getSessionId(),
+                        memory_mode: memoryModeToggle.checked,
+                        retrieval_mode: retrievalModeToggle.checked
+                    })
+                });
+
+                if (!response.ok || !response.body) {
+                    currentAssistantDiv.innerHTML = '<p style="color: var(--govuk-red);">⚠️ Chat request failed.</p>';
+                    setStatus('ready', 'Error');
+                    return;
+                }
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let buffered = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    buffered += decoder.decode(value, { stream: true });
+
+                    let newlineIndex;
+                    while ((newlineIndex = buffered.indexOf('\n')) !== -1) {
+                        const line = buffered.slice(0, newlineIndex).trim();
+                        buffered = buffered.slice(newlineIndex + 1);
+
+                        if (!line) continue;
+
+                        let parsed;
+                        try {
+                            parsed = JSON.parse(line);
+                        } catch {
+                            continue;
+                        }
+
+                        if (parsed.type === 'meta') {
+                            currentMetaDiv.style.display = 'block';
+                            currentMetaDiv.textContent =
+                                `Model: ${parsed.model || ''} | Docs: ${parsed.doc_context_count || 0} | Memory: ${parsed.memory_context_count || 0} | Memory Mode: ${parsed.memory_mode ? 'On' : 'Off'} | Retrieval Mode: ${parsed.retrieval_mode ? 'On' : 'Off'}`;
+                        } else if (parsed.type === 'chunk') {
+                            currentAssistantMessage += parsed.content || '';
+                            renderMarkdown(currentAssistantDiv, currentAssistantMessage);
+                            chatContainer.scrollTop = chatContainer.scrollHeight;
+                        } else if (parsed.type === 'sources') {
+                            renderSources(currentSourcesDiv, parsed.sources || []);
+                        } else if (parsed.type === 'warning') {
+                            console.warn(parsed.message || 'Stream warning');
+                        } else if (parsed.type === 'error') {
+                            currentAssistantDiv.innerHTML = `<p style="color: var(--govuk-red);">⚠️ ${escapeHtml(parsed.error || 'Unknown error')}</p>`;
+                        }
+                    }
+                }
+
+                if (currentCopyButton && currentAssistantMessage.trim()) {
+                    currentCopyButton.style.display = 'inline-block';
+                }
+
+                setStatus('ready', 'System Ready');
+            } catch (err) {
+                console.error(err);
+                currentAssistantDiv.innerHTML = '<p style="color: var(--govuk-red);">⚠️ Error: Could not connect to backend.</p>';
+                setStatus('ready', 'Error');
+            } finally {
+                userInput.disabled = false;
+                sendButton.disabled = false;
+                userInput.focus();
+            }
+        });
+
+        loadToggleSettings();
+        userInput.focus();
+        loadFiles();
+
+        window.copyCode = copyCode;
+        window.copyMessage = copyMessage;
+        window.deleteFile = deleteFile;
+    </script>
+</body>
+</html>
