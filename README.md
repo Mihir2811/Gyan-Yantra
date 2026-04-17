@@ -1,220 +1,239 @@
-# Gati Billing System
+# Gyan Yantra - Knowledge Instrument Chatbot
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115.0-brightgreen.svg)](https://fastapi.tiangolo.com/)
 
 ## Overview
 
-The Gati Billing System is a sophisticated, self-hosted Retrieval-Augmented Generation (RAG) chatbot application designed specifically for billing document analysis, invoice processing, and financial query resolution. Built with FastAPI and powered by local Ollama language models, it provides secure, private document upload, intelligent retrieval, and conversational querying capabilities tailored for billing workflows.
+**Gyan Yantra** (Sanskrit: ज्ञान यन्त्र - Knowledge Instrument) is a production-ready, local-first AI chatbot application designed for document-based conversations, code assistance, and knowledge retrieval. It features a modern web interface with Retrieval-Augmented Generation (RAG), session memory, semantic search, and intelligent model routing.
 
-Key use cases include:
-- Uploading and querying PDF invoices and billing statements
-- Extracting key financial data through natural language questions
-- Session-based memory for ongoing billing discussions
-- Code generation for billing script automation
-- Retrieval of relevant document chunks with similarity scoring
+Key capabilities:
+- Upload and query documents (PDF, text, code files)
+- Context-aware conversations with long-term memory
+- Automatic code detection and specialized coding model usage
+- Streaming responses with source attribution
+- Per-session data isolation
+- Optimized for resource-constrained environments (lightweight Ollama models)
 
-The system supports text files, PDFs, and code files, with automatic chunking, embedding generation, and cosine similarity-based retrieval. All data remains local, ensuring compliance with data privacy regulations.
+```
+┌─────────────────────┐    ┌──────────────────┐    ┌─────────────────┐
+│   Web Frontend      │    │   FastAPI API    │    │    Ollama       │
+│ (HTML/JS/CSS)       │◄──►│ (RAG Pipeline)   │◄──►│ (Local LLMs)    │
+│                     │    │                  │    │                 │
+│ • Syntax Highlight  │    │ • Embeddings     │    │ • llama3.2:1b   │
+│ • File Management   │    │ • Chunking       │    │ • qwen2.5-coder │
+│ • Toggle Controls   │    │ • Similarity     │    │ • nomic-embed   │
+└─────────────────────┘    └──────────────────┘    └─────────────────┘
+         │                          │
+         └──────────────┬───────────┘
+                        │
+             ┌──────────────────┐
+             │   Storage (JSON) │
+             │ • documents.json │
+             │ • chunks.json    │
+             │ • memory.json    │
+             └──────────────────┘
+```
 
 ## Features
 
-- **Document Upload and Indexing**: Secure upload of PDFs, text files, and code with automatic text extraction and embedding
-- **RAG Pipeline**: Intelligent retrieval of top-K relevant document chunks using cosine similarity
-- **Session Memory**: Persistent conversation history with relevance-based retrieval
-- **Model Routing**: Automatic detection of coding intent to switch between general (llama3.2:1b) and code (qwen2.5-coder:1.5b) models
-- **Streaming Responses**: Real-time chat with syntax-highlighted code blocks and source citations
-- **Professional UI**: Responsive GOV.UK-inspired interface with file management, toggles, and copy functionality
-- **Persistent Storage**: JSON-based storage for documents, chunks, and memory with atomic writes
-- **PDF Support**: Native PDF text extraction via pypdf
-- **Multi-format Support**: Handles invoices, statements, code scripts, and structured data files
+| Feature | Description |
+|---------|-------------|
+| **RAG Pipeline** | Semantic document retrieval with chunking (800 tokens, 120 overlap), cosine similarity, top-3 docs |
+| **Session Memory** | Persistent conversation context (top-2 relevant turns), max 50 turns/session |
+| **Code Intelligence** | Automatic detection routes to coder model; supports 15+ languages |
+| **File Support** | PDF (pypdf), text, code files; secure per-session isolation |
+| **Streaming UI** | Real-time responses, Markdown rendering, syntax highlighting, copy-to-clipboard |
+| **Model Routing** | General (llama3.2:1b) vs. Code (qwen2.5-coder:1.5b); configurable |
+| **Data Controls** | Clear memory/files independently; auto-cleanup |
+| **Responsive Design** | Mobile-friendly GOV.UK Design System styling |
 
-## Quick Start
+## Prerequisites
 
-### Prerequisites
-- Python 3.10+
-- Ollama installed and running (`ollama serve`)
-- Required models pulled:
-  ```
-  ollama pull llama3.2:1b
-  ollama pull qwen2.5-coder:1.5b-base  
-  ollama pull nomic-embed-text:latest
-  ```
+- **Python 3.10+**
+- **Ollama** (running on `http://127.0.0.1:11434`)
+- **~4GB RAM** (lightweight models)
 
-### Installation
+## Quickstart
+
+1. **Clone/Navigate**:
+   ```bash
+   cd d:/Projects/Chat-bot
+   ```
+
+2. **Install Dependencies**:
+   ```bash
+   pip install fastapi uvicorn numpy requests pydantic[standard] pypdf
+   ```
+
+3. **Start Ollama Models** (in separate terminals):
+   ```bash
+   ollama pull llama3.2:1b      # General model (~1GB)
+   ollama pull qwen2.5-coder:1.5b-base  # Code model (~1.5GB)
+   ollama pull nomic-embed-text  # Embeddings (~500MB)
+   ollama serve
+   ```
+
+4. **Run Server**:
+   ```bash
+   uvicorn run:app --host 127.0.0.1 --port 8000 --reload
+   ```
+
+5. **Open Browser**:
+   ```
+   http://127.0.0.1:8000
+   ```
+
+## Detailed Setup
+
+### Ollama Models (Required)
 ```bash
-# Clone or navigate to project directory
-cd d:/Projects/Chat-bot
+# Minimal setup
+ollama pull llama3.2:1b
+ollama pull nomic-embed-text:latest
 
-# Install Python dependencies
-pip install fastapi uvicorn pydantic numpy requests pypdf
-
-# Start Ollama (if not running)
-ollama serve
+# Full setup (recommended)
+ollama pull llama3.2:1b                    # General chat
+ollama pull qwen2.5-coder:1.5b-base        # Code/debugging
+ollama pull nomic-embed-text:latest        # Vector search
 ```
 
-### Run the Application
+### Optional Dependencies
 ```bash
-# Development with auto-reload
-uvicorn main:app --host 127.0.0.1 --port 8000 --reload
-
-# Or use provided runner
-python run.py
+pip install pypdf                        # PDF support
+pip install python-multipart             # File uploads (auto-included by FastAPI)
 ```
 
-Open `http://127.0.0.1:8000` in your browser.
-
-## Configuration
-
-Environment variables and constants in `main.py`:
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `OLLAMA_HOST` | `http://127.0.0.1:11434` | Ollama API endpoint |
-| `GENERAL_MODEL` | `llama3.2:1b` | Primary chat model |
-| `CODE_MODEL` | `qwen2.5-coder:1.5b-base` | Code generation model |
-| `EMBED_MODEL` | `nomic-embed-text:latest` | Embedding model |
-| `CHUNK_SIZE` | `800` | Text chunk size for embedding |
-| `TOP_K_DOCS` | `3` | Max retrieved documents |
-| `TOP_K_MEMORY` | `2` | Max retrieved memory turns |
+### Environment Configuration
+Create `.env` (optional):
+```
+OLLAMA_HOST=http://127.0.0.1:11434
+GENERAL_MODEL=llama3.2:1b
+CODE_MODEL=qwen2.5-coder:1.5b-base
+EMBED_MODEL=nomic-embed-text:latest
+```
 
 ## Usage
 
-### 1. Upload Billing Documents
-- Click **Upload File** and select PDF invoices, text statements, or billing CSVs
-- Files are automatically chunked, embedded, and indexed per session
-- View uploaded files in the files panel with delete functionality
+1. **Upload Documents**: Click \"Upload File\" → Select PDF/text/code
+2. **Toggle Modes**: Memory/File Retrieval (default: on)
+3. **Chat**: Type queries; view sources/model used
+4. **Manage Session**: Clear memory/files via buttons
+5. **Copy Code**: Click copy buttons in code blocks
 
-### 2. Query Documents
+**Example Queries**:
 ```
-Examples:
-- "What is the total amount on invoice #12345?"
-- "List all payments from Q1 2024"
-- "Summarize outstanding invoices for Client X"
-- "Generate Python code to parse this CSV billing data"
-```
-
-### 3. Controls
-- **Memory Mode**: Toggle conversation history retrieval
-- **File Retrieval Mode**: Toggle document-based RAG
-- **Clear Memory**: Reset conversation history (files preserved)
-- **Clear Session**: Reset everything for new billing session
-
-### 4. Response Features
-- Real-time streaming with typing indicator
-- Source citations showing document chunks and scores
-- Syntax-highlighted code blocks with copy buttons
-- Model metadata (used model, retrieval stats)
-
-## Architecture
-
-```
-┌─────────────────┐    ┌──────────────────┐
-│   Web Browser   │───▶│   FastAPI Server │
-│  (HTML/JS/CSS)  │    │     (main.py)    │
-└─────────────────┘    └────────┬─────────┘
-                               │
-                    ┌──────────▼──────────┐
-                    │     Ollama API      │
-                    │ llama3.2 / qwen2.5  │
-                    └────────┬────────────┘
-                             │
-                    ┌────────▼──────────┐
-                    │  Embeddings &     │
-                    │ Cosine Similarity │
-                    └────────┬──────────┘
-                             │
-                    ┌────────▼──────────┐
-                    │ JSON Storage      │
-                    │ documents.json    │
-                    │ chunks.json       │
-                    │ memory.json       │
-                    └──────────────────┘
+\"Summarize this PDF\"
+\"Fix the bug in my Python code\"
+\"What does this function do?\" (with code uploaded)
+\"Explain quantum computing\" (memory/general)
 ```
 
-**Data Flow**:
-1. User uploads billing PDF → Text extraction → Chunking → Embedding → JSON storage
-2. User asks question → Query embedding → Similarity search → Context assembly
-3. Context + chat history → Ollama → Streaming response with sources
-
-## API Endpoints
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/` | Chat UI |
-| `GET` | `/health` | Ollama connectivity check |
-| `GET` | `/files` | List session files |
-| `POST` | `/upload` | Upload and index file |
-| `DELETE` | `/files/{id}` | Delete file |
-| `POST` | `/memory/clear` | Clear session memory |
-| `POST` | `/session/clear` | Clear entire session |
-| `POST` | `/chat` | Streaming chat (NDJSON) |
+### API Endpoints
+| Endpoint | Method | Description |
+|----------|--------|-------------|
+| `/` | GET | Web UI |
+| `/health` | GET | Ollama status |
+| `/files` | GET | List session files |
+| `/upload` | POST | Upload/index file |
+| `/files/{id}` | DELETE | Delete file |
+| `/memory/clear` | POST | Clear session memory |
+| `/session/clear` | POST | Clear everything |
+| `/chat` | POST | Streaming chat |
 
 ## Directory Structure
 
 ```
 d:/Projects/Chat-bot/
-├── main.py              # FastAPI application (core)
-├── run.py               # Legacy runner (optional)
-├── README.md            # This file
-├── TODO.md              # Task tracking
-├── assets/              # Favicon and static assets
-├── data/                # Persistent storage
-│   ├── documents.json   # File metadata
-│   ├── document_chunks.json # Indexed chunks + embeddings
-│   ├── session_memory.json # Chat history + embeddings
-│   └── uploads/         # Raw uploaded files
-└── templates/           # Client-side UI
-    ├── index.html       # Main chat interface
-    ├── script.js        # Frontend logic
-    └── style.css        # GOV.UK styling
+├── run.py                 # Entry point (uvicorn runner)
+├── main.py                # FastAPI app + RAG logic
+├── TODO.md                # Development notes
+├── templates/
+│   ├── index.html         # Main UI
+│   ├── script.js          # Client logic
+│   └── style.css          # (Legacy/alternative styles)
+├── assets/
+│   ├── favicon.ico/png    # Branding
+│   └── backup.zip         # Data backup
+└── data/                  # Persistent storage
+    ├── documents.json     # File metadata
+    ├── document_chunks.json # Indexed chunks + embeddings
+    ├── session_memory.json  # Conversation history
+    └── uploads/           # Raw uploaded files
 ```
 
-## Billing Workflows
+## Architecture Deep Dive
 
-### Invoice Analysis Session
-```
-1. Upload multiple PDF invoices
-2. Ask: "Show me all invoices over $5000 from last month"
-3. Review cited document chunks
-4. Follow-up: "Generate CSV export script for these results"
-5. Copy generated Python code
-```
+### RAG Pipeline
+1. **Ingestion**: Chunk text → Ollama embeddings → JSON storage
+2. **Retrieval**: Query embedding → Cosine similarity → Top-K chunks
+3. **Generation**: Context + memory → Routed LLM → Stream response
 
-### Vendor Reconciliation
-```
-1. Upload bank statements + vendor invoices
-2. Query: "Which vendor invoices remain unpaid?"
-3. Toggle memory mode for multi-turn analysis
-4. Clear session when done
-```
+### Code Routing
+Detects via regex (imports, functions, symbols) + context; score ≥2 triggers coder model.
+
+### Storage
+- **Session Isolation**: UUID per browser tab
+- **Limits**: 50 memory turns, auto-prune
+- **Vector Store**: In-memory NumPy (JSON-backed)
+
+## Performance & Optimization
+
+- **Low-Spec Friendly**: 1-2GB models, no cloud deps
+- **Chunking**: Smart overlap + natural breaks
+- **Caching**: Embeddings pre-computed
+- **Streaming**: NDJSON for real-time UI
 
 ## Troubleshooting
 
 | Issue | Solution |
 |-------|----------|
-| "Ollama service not running" | `ollama serve` in new terminal |
-| PDF upload fails | `pip install pypdf` |
-| No response | Check `ollama list`; pull required models |
-| Embeddings slow | Reduce `CHUNK_SIZE` in main.py |
-| UI not loading | `uvicorn main:app --reload --host 0.0.0.0` |
+| \"Ollama not running\" | `ollama serve` in separate terminal |
+| \"Embedding failed\" | Pull `nomic-embed-text:latest` |
+| \"No PDF support\" | `pip install pypdf` |
+| \"CORS errors\" | Runs on same origin (localhost) |
+| \"Slow responses\" | Use smaller models (llama3.2:1b) |
+| **Port 8000 busy** | `uvicorn run:app --port 8001` |
 
-**Logs**: Check terminal for FastAPI/Ollama errors.
+**Logs**: Check terminal for detailed errors.
 
-## Performance Notes
+## Development
 
-- **Optimized for low-spec hardware**: 1B parameter models, numpy vector ops
-- **Storage**: Embeddings (~1.5KB/chunk) scale linearly with documents
-- **Concurrent users**: Single-instance suitable for 1-5 users
+```bash
+# Install dev deps
+pip install -r requirements.txt  # Create if needed
+
+# Hot reload
+uvicorn run:app --reload
+
+# Lint
+pip install ruff
+ruff check .
+
+# Tests (future)
+pytest
+```
 
 ## Contributing
 
-1. Fork and clone repository
-2. Install dev dependencies: `pip install -r requirements.txt` (create if needed)
-3. Run with reload: `uvicorn main:app --reload`
-4. Submit pull requests
+1. Fork repository
+2. Create feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push (`git push origin feature/AmazingFeature`)
+5. Open Pull Request
 
 ## License
 
-MIT License - see `LICENSE` file or contact maintainer.
+This project is licensed under the MIT License - see [LICENSE](LICENSE) file (create if absent).
+
+## Acknowledgments
+
+- [FastAPI](https://fastapi.tiangolo.com) - API framework
+- [Ollama](https://ollama.com) - Local AI models
+- [GOV.UK Design System](https://design-system.service.gov.uk/) - UI inspiration
+- [Marked.js](https://marked.js.org/) - Markdown rendering
 
 ---
 
-*Built for Gati billing operations with privacy-first local processing.*
+*Built for knowledge workers, developers, and learners. Deploy locally, own your data.*
 
